@@ -1,0 +1,44 @@
+mutation InsertAdventBox @auth(level: USER) {
+  adventBox_insert(
+    data: {
+      # Replace with actual values or expressions as needed
+      name: "Sample Advent Box"
+      description: "A sample advent box for testing"
+      price: 25.99
+      inventoryCount: 100
+      isAvailable: true
+      createdAt_expr: "request.time"
+    }
+  )
+}
+
+query ListAvailableAdventBoxes @auth(level: PUBLIC) {
+  adventBoxes(where: { isAvailable: { eq: true } }) {
+    id
+    name
+    description
+    price
+    inventoryCount
+  }
+}
+
+mutation UpdateAdventBoxInventory($id: UUID!, $newCount: Int!) @auth(expr: "auth.token.admin == true") {
+  adventBox_update(
+    key: { id: $id }
+    data: {
+      inventoryCount: $newCount
+    }
+  )
+}
+
+query GetAdventBoxDetails($id: UUID!) @auth(level: USER) {
+  adventBox(key: { id: $id }) {
+    id
+    name
+    description
+    price
+    inventoryCount
+    isAvailable
+    createdAt
+  }
+}

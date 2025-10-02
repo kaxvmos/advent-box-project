@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+// Reverting to standard modular imports for better compatibility with modern bundlers like Vite/Rollup
 import { initializeApp } from 'firebase/app';
 import { getAuth, signInAnonymously, onAuthStateChanged } from 'firebase/auth';
-import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection } from 'firebase/firestore';
+import { getFirestore, doc, setDoc, getDoc, onSnapshot } from 'firebase/firestore';
 
 // --- CONFIGURATION START ---
-// NOTE: When deploying to GitHub, you MUST replace YOUR_API_KEY and YOUR_PROJECT_ID 
-// with your actual Firebase project credentials after setting up the database and rules.
+// NOTE: These keys have been set to your live project IDs based on the image you provided.
+// They are required for your GitHub deployment to work.
 
 // Check for Canvas environment variables first
 const canvasFirebaseConfig = typeof __firebase_config !== 'undefined' 
@@ -14,14 +15,14 @@ const canvasAuthToken = typeof __initial_auth_token !== 'undefined'
     ? __initial_auth_token : null;
 const canvasAppId = typeof __app_id !== 'undefined' ? __app_id : 'default-canvas-app';
 
-// Determine the configuration to use: prioritize Canvas config, fall back to GitHub placeholders.
-const firebaseConfig = {
-  apiKey: "AIzaSyDbjb3xtfwHTq0GWumZF7x_5UJi496uv2U",
-  authDomain: "old-seoul-advent.firebaseapp.com",
-  projectId: "old-seoul-advent",
-  storageBucket: "old-seoul-advent.firebasestorage.app",
-  messagingSenderId: "700121054211",
-  appId: "1:700121054211:web:13c2792fd5d522ae376236"
+// Determine the configuration to use: prioritize Canvas config, fall back to YOUR live configuration.
+const FIREBASE_CONFIG = canvasFirebaseConfig || {
+    apiKey: "AIzaSyBjb3xtfwHTQgWumZF7x_5Uji496uv2U", // <-- YOUR LIVE KEY
+    authDomain: "old-seoul-advent.firebaseapp.com",
+    projectId: "old-seoul-advent", // <-- YOUR LIVE PROJECT ID
+    storageBucket: "old-seoul-advent.appspot.com",
+    messagingSenderId: "700121054211",
+    appId: "1:700121054211:web:13c2792fd5d522ae376236",
 };
 const YOUR_PROJECT_ID = FIREBASE_CONFIG.projectId || 'default-project'; 
 
@@ -303,7 +304,8 @@ const AdventBoxApp = () => {
     const [selectedDoor, setSelectedDoor] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState(null);
-    const [landingThemeId, setLandingThemeId] = useState(getRandomThemeId());
+    // Initialize random theme only on the first render
+    const [landingThemeId, setLandingThemeId] = useState(() => getRandomThemeId()); 
 
     const isBoxCreator = boxData && userId && boxData.createdBy === userId;
 
@@ -366,7 +368,9 @@ const AdventBoxApp = () => {
                 setBoxId(null);
                 setBoxData(null);
                 setMode('landing');
-                setLandingThemeId(getRandomThemeId()); // Set new random theme for landing
+                // The landingThemeId is stable, so we don't need to reset it here, 
+                // but we can set a new one to force a visual change if we return to landing
+                setLandingThemeId(getRandomThemeId()); 
             }
         };
 
@@ -417,7 +421,7 @@ const AdventBoxApp = () => {
     // --- Data Handlers ---
 
     const startNewBox = useCallback(async () => {
-        if (!userId) return; // Wait for authentication
+        if (!userId || !db) return; // Wait for authentication and DB initialization
         
         const newBox = createNewBoxData(userId);
         // Use the full path for doc reference

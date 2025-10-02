@@ -1,0 +1,33 @@
+type User @table {
+  username: String!
+  email: String
+  displayName: String
+  createdAt: Timestamp!
+}
+
+type AdventBox @table {
+  name: String!
+  description: String
+  imageUrl: String
+  startDate: Date!
+  endDate: Date!
+  createdAt: Timestamp!
+  admin: User!
+}
+
+type DailyEntry @table {
+  unlockDate: Date!
+  dayNumber: Int!
+  title: String
+  contentText: String
+  contentImageUrl: String
+  contentLink: String
+  createdAt: Timestamp!
+  adventBox: AdventBox!
+}
+
+type OpenedEntry @table(key: ["user", "dailyEntry"]) {
+  openedAt: Timestamp!
+  user: User!
+  dailyEntry: DailyEntry!
+}
